@@ -1,4 +1,4 @@
-# SpecEcho — Technical Judge Q&A
+# SpecEcho — Technical Q&A
 
 ## 1. Why combine acoustic and optical sensing?
 A camera captures visible appearance, while an impact sound can provide complementary information about resonance and damping. Combining both channels gives the screening workflow more evidence than a visual-only approach.
