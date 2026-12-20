@@ -155,7 +155,7 @@ The Flask app binds to `127.0.0.1:5000` and serves the local dashboard at <http:
 6. Use the human verification controls when a material label needs ground-truth confirmation.
 7. Export the batch report, audit history, benchmark report, or diagnostic evidence when needed.
 
-See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for a judge-facing walkthrough.
+
 
 ## Benchmarking and diagnostics
 
