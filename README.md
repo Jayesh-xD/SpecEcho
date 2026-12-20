@@ -1,4 +1,4 @@
-# SpecEcho 4.3.2
+# SpecEcho 
 
 ### Acoustic-Optical Intelligence for Smarter Waste Sorting
 
