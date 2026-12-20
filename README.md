@@ -228,19 +228,6 @@ SpecEcho/
 └── VERSION.txt
 ```
 
-## Documentation
-
-- [Project overview](docs/PROJECT_OVERVIEW.md)
-- [Devpost-ready project story](docs/DEVPOST_SUBMISSION.md)
-- [System architecture](docs/ARCHITECTURE.md)
-- [Technical overview](docs/TECHNICAL_OVERVIEW.md)
-- [Benchmarking and diagnostic methodology](docs/BENCHMARKING.md)
-- [Live demo script](docs/DEMO_SCRIPT.md)
-- [Technical judge Q&A](docs/JUDGE_QA.md)
-- [API reference](docs/API_REFERENCE.md)
-- [Development and setup](docs/DEVELOPMENT.md)
-- [Changelog](CHANGELOG.md)
-- [Release notes](RELEASE_NOTES.md)
 
 ## Data and operating model
 
