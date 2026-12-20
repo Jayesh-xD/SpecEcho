@@ -1,0 +1,5 @@
+flask>=3.0
+numpy>=1.26
+opencv-python>=4.8
+sounddevice>=0.4.6
+scikit-learn>=1.4

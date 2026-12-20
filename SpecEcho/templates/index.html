@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpecEcho 4.1 // Adaptive Material Intelligence</title>
+  <style>
+    :root {
+      --bg-0: #05080f;
+      --bg-1: #0b111e;
+      --panel: rgba(15, 23, 39, 0.92);
+      --panel-hi: rgba(21, 32, 54, 0.95);
+      --border: rgba(56, 86, 130, 0.35);
+      --border-hi: rgba(0, 229, 255, 0.45);
+      --text: #eaf2ff;
+      --muted: #7f95b8;
+      --cyan: #00e5ff;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ff3b5c;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 18px 24px;
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(0, 229, 255, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.06), transparent 36%),
+        linear-gradient(rgba(56, 86, 130, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 86, 130, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .shell { max-width: 1520px; margin: 0 auto; }
+
+    /* === TOP COMMAND BAR === */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, rgba(19, 30, 50, 0.95), rgba(11, 18, 32, 0.95));
+      border: 1px solid var(--border);
+      border-top: 1px solid rgba(0, 229, 255, 0.28);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo-wrap {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.22), rgba(5, 8, 15, 0.9));
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.18);
+    }
+    .brand h1 {
+      font-size: 1.18rem;
+      letter-spacing: 1.4px;
+      font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .brand h1 .accent { color: var(--cyan); }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--cyan);
+      letter-spacing: 0.8px;
+    }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    button, select {
+      font-family: var(--sans);
+      background: rgba(18, 28, 48, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    button:hover, select:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+    }
+    button.btn-cal.active-cal {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+    button.btn-export {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    button.btn-export:hover {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--green);
+      color: #a7f3d0;
+    }
+
+    /* === HARDWARE SENSOR STRIP === */
+    .hw-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 14px;
+      background: rgba(10, 16, 29, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .hw-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .hw-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+    .mic-meter {
+      flex: 1 1 320px;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .mic-meter-track {
+      flex: 1;
+      min-width: 70px;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(148,163,184,.16);
+      border: 1px solid rgba(148,163,184,.18);
+    }
+    .mic-meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #10b981, #facc15, #f97316);
+      transition: width .08s linear;
+    }
+    .mic-meter-readout { white-space: nowrap; color: #cbd5e1; }
+    .mic-meter-readout.degraded { color: #fbbf24; }
+
+    .hw-status {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    /* === CALIBRATION DRAWER === */
+    .cal-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 11px 16px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .cal-bar.show { display: flex; }
+    .cal-bar input.cal-object-id {
+      min-width: 170px;
+      max-width: 220px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #08111e;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+    .cal-bar input.cal-object-id:focus { border-color: var(--cyan); }
+    .validation-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+    .cal-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; }
+    .cal-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #090d16;
+    }
+    .cal-count {
+      font-family: var(--mono);
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .btn-done {
+      background: var(--green);
+      color: #04130d;
+      border-color: var(--green);
+      font-weight: 700;
+    }
+    .btn-done:hover { background: #34d399; color: #04130d; }
+
+    /* === MAIN COMMAND GRID === */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1080px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 86, 130, 0.25);
+      padding-bottom: 9px;
+    }
+    .card-title {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 1.1px;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+    }
+
+    /* === CAMERA VIEWPORT === */
+    .cam-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #04070d;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cam-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(5, 8, 15, 0.78);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+      pointer-events: none;
+    }
+
+    /* === LIVE OPTICAL GAUGE BARS === */
+    .optical-gauges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .gauge-box {
+      background: rgba(7, 12, 23, 0.88);
+      border: 1px solid rgba(56, 86, 130, 0.3);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .gauge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .gauge-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .gauge-val {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .bar-track {
+      height: 6px;
+      width: 100%;
+      background: rgba(56, 86, 130, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.15s ease, background 0.2s ease;
+    }
+    .gauge-sub {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .nir-alert { color: var(--red) !important; font-weight: 700; }
+
+    /* === VERDICT HERO CARD === */
+    .verdict-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(12, 20, 36, 0.95), rgba(7, 12, 22, 0.95));
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--cyan);
+      transition: all 0.22s ease;
+      overflow: hidden;
+    }
+    .verdict-box.success {
+      border-left-color: var(--green);
+      box-shadow: inset 0 0 36px rgba(16, 185, 129, 0.12), 0 0 22px rgba(16, 185, 129, 0.12);
+    }
+    .verdict-box.info {
+      border-left-color: var(--cyan);
+      box-shadow: inset 0 0 36px rgba(0, 229, 255, 0.12), 0 0 22px rgba(0, 229, 255, 0.12);
+    }
+    .verdict-box.warning {
+      border-left-color: var(--amber);
+      box-shadow: inset 0 0 36px rgba(245, 158, 11, 0.12), 0 0 22px rgba(245, 158, 11, 0.12);
+    }
+    .verdict-box.danger {
+      border-left-color: var(--red);
+      border-color: rgba(255, 59, 92, 0.55);
+      box-shadow: inset 0 0 42px rgba(255, 59, 92, 0.2), 0 0 28px rgba(255, 59, 92, 0.22);
+      animation: dangerPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: inset 0 0 36px rgba(255, 59, 92, 0.16), 0 0 18px rgba(255, 59, 92, 0.18); }
+      50% { box-shadow: inset 0 0 50px rgba(255, 59, 92, 0.28), 0 0 30px rgba(255, 59, 92, 0.35); }
+    }
+
+    .mat-name {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+    .bin-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .bin-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      color: var(--cyan);
+    }
+    .verdict-box.success .bin-badge { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .verdict-box.warning .bin-badge { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .verdict-box.danger .bin-badge { background: rgba(255, 59, 92, 0.22); border-color: rgba(255, 59, 92, 0.65); color: #fda4af; }
+
+    .latency-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+    }
+    .mat-note { font-size: 0.8rem; color: #9db2d1; line-height: 1.35; }
+
+    /* Circular SVG Confidence Ring */
+    .conf-ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .conf-ring svg { transform: rotate(-90deg); width: 78px; height: 78px; }
+    .conf-ring .ring-bg { fill: none; stroke: rgba(56, 86, 130, 0.3); stroke-width: 6; }
+    .conf-ring .ring-fg {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 201;
+      stroke-dashoffset: 201;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+    }
+    .conf-center {
+      position: absolute;
+      text-align: center;
+      font-family: var(--mono);
+    }
+    .conf-center .pct { font-size: 0.95rem; font-weight: 800; display: block; }
+    .conf-center .lbl { font-size: 0.56rem; color: var(--muted); letter-spacing: 0.6px; }
+
+    /* === MRF 4-CHUTE CONVEYOR ROUTER === */
+    .chute-section-title {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chute-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 680px) { .chute-grid { grid-template-columns: repeat(2, 1fr); } }
+    .chute {
+      background: rgba(7, 12, 23, 0.82);
+      border: 1px solid rgba(56, 86, 130, 0.28);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+      transition: all 0.2s ease;
+      opacity: 0.58;
+    }
+    .chute-id {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+    .chute-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 3px 0;
+    }
+    .chute-state {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: inline-block;
+    }
+    .chute.active { opacity: 1; transform: translateY(-2px); }
+    .chute.active.c-metal { border-color: var(--green); background: rgba(16, 185, 129, 0.14); box-shadow: 0 0 18px rgba(16, 185, 129, 0.22); }
+    .chute.active.c-metal .chute-state { background: var(--green); color: #04130d; font-weight: 700; }
+    .chute.active.c-plastic { border-color: var(--cyan); background: rgba(0, 229, 255, 0.14); box-shadow: 0 0 18px rgba(0, 229, 255, 0.22); }
+    .chute.active.c-plastic .chute-state { background: var(--cyan); color: #041019; font-weight: 700; }
+    .chute.active.c-cardboard { border-color: var(--amber); background: rgba(245, 158, 11, 0.14); box-shadow: 0 0 18px rgba(245, 158, 11, 0.22); }
+    .chute.active.c-cardboard .chute-state { background: var(--amber); color: #160f03; font-weight: 700; }
+    .chute.active.c-reject { border-color: var(--red); background: rgba(255, 59, 92, 0.18); box-shadow: 0 0 22px rgba(255, 59, 92, 0.32); }
+    .chute.active.c-reject .chute-state { background: var(--red); color: #fff; font-weight: 700; }
+
+    /* === FFT + CLASS PROBABILITIES SPLIT === */
+    .signal-split {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 10px;
+    }
+    @media (max-width: 780px) { .signal-split { grid-template-columns: 1fr; } }
+    .sub-panel {
+      background: rgba(7, 12, 23, 0.88);
+      border: 1px solid rgba(56, 86, 130, 0.28);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+    canvas#fftCanvas {
+      width: 100%;
+      height: 112px;
+      display: block;
+      border-radius: 6px;
+      background: rgba(4, 7, 14, 0.9);
+      border: 1px solid rgba(56, 86, 130, 0.2);
+    }
+    .fft-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: #5a7093;
+      margin-top: 4px;
+    }
+    .aud-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .aud-chip {
+      background: rgba(14, 22, 38, 0.85);
+      border: 1px solid rgba(56, 86, 130, 0.22);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .aud-chip .k { font-family: var(--mono); font-size: 0.58rem; color: var(--muted); }
+    .aud-chip .v { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+
+    /* Probability Bars */
+    .prob-list { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+    .prob-item .prob-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      margin-bottom: 4px;
+    }
+    .prob-track {
+      height: 7px;
+      background: rgba(56, 86, 130, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    /* === KPI & MATERIAL MIX BAR === */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-lbl {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .purity-track {
+      height: 5px;
+      background: rgba(56, 86, 130, 0.28);
+      border-radius: 999px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .purity-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      transition: width 0.3s ease;
+    }
+
+    /* Stacked Material Mix Bar */
+    .mix-bar-wrap { margin-bottom: 10px; }
+    .mix-bar {
+      display: flex;
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(56, 86, 130, 0.22);
+      margin: 6px 0;
+    }
+    .mix-seg { height: 100%; transition: width 0.3s ease; }
+    .mix-legend {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 0.68rem; color: var(--muted);
+    }
+    .mix-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+
+    /* === AUDIT LOG TABLE === */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(56, 86, 130, 0.35);
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(56, 86, 130, 0.16);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    tr:hover td { background: rgba(0, 229, 255, 0.04); }
+    .tag-contam {
+      color: #fda4af;
+      background: rgba(255, 59, 92, 0.15);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .tag-clean {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP COMMAND BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-wrap" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#10b981" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="1.6" fill="#00e5ff"/>
+            <path d="M2 12h3M19 12h3M12 2v3M12 19v3" stroke="#00e5ff" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SPECECHO <span class="accent">// MRF SORTING CONSOLE</span> <span class="brand-tag">VERIFIED INTELLIGENCE v4.3.1</span></h1>
+          <div class="subtitle">Offline acoustic + visible-light screening · works immediately · ML calibration optional</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <span class="pill" id="modelPill"><span class="live-dot"></span> Model: Loading...</span>
+        <button class="btn-cal" id="calToggleBtn" onclick="toggleCalibration()">+ Live Calibrate</button>
+        <button onclick="retrainModel()">Retrain ML</button>
+        <button class="btn-export" onclick="exportCSV()">Export Audit CSV</button>
+        <button onclick="resetBatch()">Reset Batch</button>
+      </div>
+    </header>
+
+    <!-- HARDWARE SENSOR STRIP -->
+    <section class="hw-bar">
+      <div class="hw-group">
+        <span class="hw-label">Optical Sensor POV</span>
+        <select id="camSelect" onchange="switchCamera(this.value)"></select>
+        <span class="hw-status" id="camStatus">Connecting...</span>
+      </div>
+      <div class="hw-group">
+        <span class="hw-label">Acoustic Transducer</span>
+        <select id="micSelect" onchange="switchMic(this.value)"></select>
+        <span class="hw-status" id="micStatus">Connecting...</span>
+        <button onclick="loadDevices()">↻ Refresh</button>
+      </div>
+      <div class="mic-meter" aria-live="polite">
+        <span>MIC INPUT</span>
+        <div class="mic-meter-track"><div class="mic-meter-fill" id="microphoneLevelFill"></div></div>
+        <span class="mic-meter-readout" id="microphoneLevelText">Waiting for audio blocks…</span>
+      </div>
+    </section>
+
+    <!-- LIVE CALIBRATION DRAWER -->
+    <section class="cal-bar" id="calBar">
+      <div class="cal-left">
+        <span class="cal-badge">OPTIONAL ML CALIBRATION</span>
+        <span>Target Material:</span>
+        <select id="calLabelSelect" onchange="updateCalLabel()">
+          <option value="metal">metal (Aluminum / Steel)</option>
+          <option value="plastic">plastic (Rigid PET / HDPE)</option>
+          <option value="cardboard">cardboard (Fiber / Box)</option>
+          <option value="black_plastic">black_plastic (Suspected Dark-Plastic Risk)</option>
+          <option value="paper">paper (Sheet / Pulp)</option>
+        </select>
+        <label for="calObjectId" style="color:#cbd5e1;">Object ID:</label>
+        <input class="cal-object-id" id="calObjectId" type="text" maxlength="80" placeholder="e.g. PET-bottle-01" autocomplete="off" oninput="updateCalibrationObjectId()" />
+        <span style="color:#cbd5e1;">Same ID for repeated taps on one object. New ID for a different object.</span>
+      </div>
+      <div class="cal-left">
+        <span class="cal-count" id="calSavedCount">Saved: 0</span>
+        <button class="btn-done" onclick="finishCalibration()">Done &amp; Train ML</button>
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN COMMAND GRID -->
+    <main class="main-grid">
+      <!-- LEFT: OPTICAL SENSOR NODE -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title" id="camCardTitle">Optical Specular Scanner (Cam Index 1)</div>
+          <div class="card-meta">● LIVE CV OVERLAY</div>
+        </div>
+
+        <div class="cam-viewport">
+          <img src="/video_feed" alt="SpecEcho Live Optical Feed" />
+          <div class="cam-tag">CYAN = GLARE &nbsp;|&nbsp; GREEN = EDGES</div>
+        </div>
+
+        <div class="optical-gauges">
+          <div class="gauge-box">
+            <div class="gauge-top">
+              <span class="gauge-label">Specular Glare</span>
+              <span class="gauge-val" id="visGlare">0.00%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barGlare" style="background: linear-gradient(90deg, #0ea5e9, #00e5ff);"></div>
+            </div>
+            <div class="gauge-sub" id="subGlare">Matte / Diffuse</div>
+          </div>
+
+          <div class="gauge-box">
+            <div class="gauge-top">
+              <span class="gauge-label">Edge Density</span>
+              <span class="gauge-val" id="visEdge">0.00%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barEdge" style="background: linear-gradient(90deg, #10b981, #34d399);"></div>
+            </div>
+            <div class="gauge-sub">Surface Canny Texture</div>
+          </div>
+
+          <div class="gauge-box">
+            <div class="gauge-top">
+              <span class="gauge-label">Luminance</span>
+              <span class="gauge-val" id="visLum">0.0</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barLum" style="background: linear-gradient(90deg, #f59e0b, #fde047);"></div>
+            </div>
+            <div class="gauge-sub" id="subLum">Visible-light brightness indicator</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: SENSOR FUSION VERDICT + MRF SORTING GATES + FFT -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">Acoustic-Optical Fusion Verdict</div>
+          <div class="card-meta" id="lastTime">AWAITING IMPACT...</div>
+        </div>
+
+        <!-- VERDICT HERO -->
+        <div class="verdict-box" id="verdictBox">
+          <div>
+            <div class="mat-name" id="matName">Ready — Tap Item to Audit</div>
+            <div class="bin-row">
+              <span class="bin-badge" id="matBin">CONVEYOR STANDBY</span>
+              <span class="latency-badge" id="latencyBadge">CAPTURE→CLASSIFY: -- ms</span>
+              <span class="latency-badge" id="qualityBadge">SENSOR QA: --</span>
+              <span class="latency-badge" id="fusionBadge">FUSION SYNC: --</span>
+            </div>
+            <div class="mat-note" id="matNote">
+              Position a recyclable item inside the ROI box and tap firmly to fuse acoustic FFT resonance with specular optical metrics.
+            </div>
+          </div>
+
+          <div class="conf-ring">
+            <svg viewBox="0 0 72 72">
+              <circle class="ring-bg" cx="36" cy="36" r="32"></circle>
+              <circle class="ring-fg" id="confCircle" cx="36" cy="36" r="32"></circle>
+            </svg>
+            <div class="conf-center">
+              <span class="pct" id="matConf">--%</span>
+              <span class="lbl" id="scoreKind">RULE MATCH</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE 4-CHUTE MRF SORTING GATE ROUTER -->
+        <div class="chute-section-title">
+          <span>Software Routing Recommendation (Simulation)</span>
+          <span id="gateStatus" style="color:var(--cyan);">ALL GATES STANDBY</span>
+        </div>
+        <div class="chute-grid">
+          <div class="chute c-metal" id="chute-metal">
+            <div class="chute-id">CHUTE 01</div>
+            <div class="chute-name">Aluminum / Metal</div>
+            <span class="chute-state" id="st-metal">IDLE</span>
+          </div>
+          <div class="chute c-plastic" id="chute-plastic">
+            <div class="chute-id">CHUTE 02</div>
+            <div class="chute-name">Rigid Polymer</div>
+            <span class="chute-state" id="st-plastic">IDLE</span>
+          </div>
+          <div class="chute c-cardboard" id="chute-cardboard">
+            <div class="chute-id">CHUTE 03</div>
+            <div class="chute-name">Fiber / Cardboard</div>
+            <span class="chute-state" id="st-cardboard">IDLE</span>
+          </div>
+          <div class="chute c-reject" id="chute-reject">
+            <div class="chute-id">REJECT GATE</div>
+            <div class="chute-name">Dark-Risk Hold</div>
+            <span class="chute-state" id="st-reject">ARMED</span>
+          </div>
+        </div>
+
+        <!-- FFT SPECTRUM + ML CLASS PROBABILITIES -->
+        <div class="signal-split">
+          <div class="sub-panel">
+            <div class="sub-head">
+              <span>IMPACT FFT SPECTRUM (80Hz–8kHz)</span>
+              <span style="color:var(--cyan);" id="domFreqBadge">-- Hz PEAK</span>
+            </div>
+            <canvas id="fftCanvas" width="460" height="112"></canvas>
+            <div class="fft-axis">
+              <span>80 Hz</span><span>1.5 kHz</span><span>3.5 kHz</span><span>5.5 kHz</span><span>8.0 kHz</span>
+            </div>
+            <div class="aud-metrics">
+              <div class="aud-chip">
+                <div class="k">DOMINANT</div>
+                <div class="v" id="audDom">-- Hz</div>
+              </div>
+              <div class="aud-chip">
+                <div class="k">CENTROID</div>
+                <div class="v" id="audCent">-- Hz</div>
+              </div>
+              <div class="aud-chip">
+                <div class="k">DECAY</div>
+                <div class="v" id="audDecay">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">
+              <span>MODEL / RULE SCORE SPLIT · UNCALIBRATED</span>
+              <span style="color:#6ee7b7;" id="modelTypeTag">HEURISTIC</span>
+            </div>
+            <div class="validation-note" id="modelValidation">Instant rule-assisted mode is ready without calibration. ML training is optional; rule scores are not trained-model confidence.</div>
+            <div class="prob-list">
+              <div class="prob-item">
+                <div class="prob-row"><span>Aluminum / Metal</span><span id="p-metal">0%</span></div>
+                <div class="prob-track"><div class="prob-fill" id="pb-metal" style="background:var(--green);"></div></div>
+              </div>
+              <div class="prob-item">
+                <div class="prob-row"><span>Rigid Polymer</span><span id="p-plastic">0%</span></div>
+                <div class="prob-track"><div class="prob-fill" id="pb-plastic" style="background:var(--cyan);"></div></div>
+              </div>
+              <div class="prob-item">
+                <div class="prob-row"><span>Fiber / Cardboard</span><span id="p-cardboard">0%</span></div>
+                <div class="prob-track"><div class="prob-fill" id="pb-cardboard" style="background:var(--amber);"></div></div>
+              </div>
+              <div class="prob-item">
+                <div class="prob-row"><span style="color:#fda4af;">Dark-plastic risk</span><span id="p-black_plastic">0%</span></div>
+                <div class="prob-track"><div class="prob-fill" id="pb-black_plastic" style="background:var(--red);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SPEC ECHO 4.1 ADAPTIVE DECISION INTELLIGENCE -->
+    <section class="main-grid" style="margin-top:14px;">
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title">Explainable Decision Trace</div>
+          <div class="card-meta" id="traceMode">WAITING FOR IMPACT</div>
+        </div>
+        <div id="decisionSummary" style="font-size:.88rem;line-height:1.55;color:#eaf2ff;">
+          Each material suggestion will show the sensor evidence and safety guardrails used by the decision engine.
+        </div>
+        <div id="decisionReasons" style="display:grid;gap:7px;font-size:.76rem;color:#b8c8e2;"></div>
+        <div id="decisionContributions" style="display:grid;gap:7px;font-size:.72rem;color:#b8c8e2;"></div>
+        <div id="routePolicyPanel" style="padding:9px;border:1px solid rgba(56,86,130,.35);border-radius:8px;background:rgba(7,12,23,.58);font-size:.72rem;line-height:1.5;color:#b8c8e2;">Virtual route policy will appear after a scan. Physical actuation is disabled.</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;" id="decisionEvidence"></div>
+        <div id="decisionLimit" style="font-size:.68rem;line-height:1.5;color:#7f95b8;border-top:1px solid rgba(56,86,130,.25);padding-top:8px;">
+          RGB imagery does not confirm carbon-black pigment or NIR response. Camera-frame freshness does not prove same-object identity.
+        </div>
+        <div style="border-top:1px solid rgba(56,86,130,.3);padding-top:10px;display:grid;gap:8px;">
+          <div style="font-family:var(--mono);font-size:.68rem;color:#00e5ff;font-weight:800;">VERIFY LATEST SCAN · HUMAN GROUND TRUTH</div>
+          <div style="font-size:.7rem;color:#9fb4d4;line-height:1.45;">Select the independently known material and keep every physical Object ID in exactly one benchmark split. Development is visible for tuning. Locked Holdout is reserved for the final frozen-version evaluation; do not use it to tune rules or thresholds. Labels never automatically retrain the live model.</div>
+          <input id="verifiedObjectId" type="text" maxlength="80" placeholder="Physical Object ID (e.g. PET-BOTTLE-01)" style="width:100%;padding:9px 10px;border-radius:7px;border:1px solid rgba(56,86,130,.55);background:#07101e;color:#eaf2ff;font: .75rem var(--mono);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="benchmarkSplit" aria-label="Benchmark split" style="flex:1;min-width:180px;padding:9px 10px;border-radius:7px;border:1px solid rgba(56,86,130,.55);background:#07101e;color:#eaf2ff;font:.75rem var(--mono);">
+              <option value="development" selected>Development set · visible</option>
+              <option value="locked_holdout">Locked holdout · final only</option>
+            </select>
+            <select id="verifiedActualLabel" style="flex:1;min-width:150px;padding:9px 10px;border-radius:7px;border:1px solid rgba(56,86,130,.55);background:#07101e;color:#eaf2ff;font:.75rem var(--mono);">
+              <option value="" selected disabled>Choose actual material…</option>
+              <option value="metal">Actual: Metal</option>
+              <option value="plastic">Actual: Rigid plastic</option>
+              <option value="cardboard">Actual: Cardboard</option>
+              <option value="paper">Actual: Paper</option>
+              <option value="black_plastic">Actual: Dark plastic (known sample)</option>
+            </select>
+            <button type="button" onclick="saveVerifiedSample()" class="btn-export">Save Verified Label</button>
+          </div>
+          <div id="verifiedSaveStatus" aria-live="polite" style="font-size:.7rem;color:#fbbf24;">Waiting for the next completed scan.</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title">System Diagnostics & Batch Report</div>
+          <div class="card-meta" id="runtimeState">LOCAL / OFFLINE</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="runSelfDiagnostics()" class="btn-export">Run Software Self-Test</button>
+          <button type="button" onclick="downloadFromEndpoint('/api/export/diagnostics','spececho_diagnostics.json','Diagnostic export failed.')" class="btn-export">Download Diagnostic Evidence</button>
+          <button type="button" onclick="runModalityComparison()" class="btn-export">Compare Sensor Modalities</button>
+          <div id="modalityCompareResults" style="width:100%;font-size:.72rem;color:#b8c8e2;"></div>
+          <button type="button" onclick="exportAllAudit()">Export All Audits</button>
+          <button type="button" onclick="exportBatchReport()">Export Batch Report</button>
+        </div>
+        <div id="runtimeSummary" style="font-family:var(--mono);font-size:.7rem;line-height:1.6;color:#9fb4d4;">
+          Processing queue: 0 · dropped captures: 0 · errors: 0
+        </div>
+        <div id="diagnosticResults" style="display:grid;gap:6px;font-size:.72rem;color:#9fb4d4;">
+          Software self-test has not been run in this session.
+        </div>
+        <div style="border-top:1px solid rgba(56,86,130,.25);padding-top:8px;">
+          <div style="font-family:var(--mono);font-size:.66rem;color:var(--muted);margin-bottom:7px;">BATCH BREAKDOWN · ITEM COUNTS</div>
+          <div id="batchReportSummary" style="font-size:.72rem;color:#b8c8e2;line-height:1.7;">No scans in the active batch yet.</div>
+        </div>
+        <div style="font-size:.67rem;line-height:1.45;color:#7f95b8;">
+          Self-tests use generated software fixtures. They do not certify real-material classification, sensor health or physical sorting.
+        </div>
+        <div style="border-top:1px solid rgba(56,86,130,.3);padding-top:10px;display:grid;gap:7px;">
+          <div class="card-title" style="font-size:.75rem;">Verified Accuracy Lab · v4.3 benchmark protocol</div>
+          <div id="verifiedBenchmarkStatus" style="font-size:.7rem;color:#fbbf24;">No verified physical-object samples collected yet.</div>
+          <div id="verifiedBenchmarkMetrics" style="white-space:pre-line;font-size:.7rem;line-height:1.65;color:#b8c8e2;">Development metrics and matched acoustic / optical / fusion comparisons will appear here. The locked holdout remains sealed until explicitly opened for final evaluation.</div>
+          <div id="holdoutBenchmarkStatus" style="font-size:.7rem;line-height:1.5;color:#fbbf24;">Locked holdout: sealed · final metrics hidden.</div>
+          <div style="font-size:.64rem;line-height:1.45;color:#7f95b8;">Operator workflow safeguard only — this is not cryptographic access control. Do not open or inspect the local verified CSV or raw holdout rows before final evaluation.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" onclick="refreshVerifiedBenchmark()" class="btn-export">Refresh Benchmark</button>
+            <button type="button" onclick="unsealHoldoutBenchmark()" class="btn-export" id="unsealHoldoutBtn">Unseal Locked Holdout · FINAL</button>
+            <button type="button" onclick="exportVerifiedSamples()" class="btn-export">Export Verified Dataset</button>
+            <button type="button" onclick="downloadFromEndpoint('/api/export/benchmark','spececho_benchmark_report.json','Benchmark report export failed.')" class="btn-export">Export Benchmark Report</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- KPI METRICS ROW -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Items Audited</div>
+        <div class="kpi-val" id="statTotal" style="color:var(--cyan);">0</div>
+        <div class="kpi-sub">Active batch · dashboard preview shows latest 25</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Suspected Dark-Object Flags</div>
+        <div class="kpi-val" id="statContam" style="color:var(--red);">0</div>
+        <div class="kpi-sub">Heuristic risk flags; pigment not confirmed</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Auto-Accept Item Rate</div>
+        <div class="kpi-val" id="statPurity" style="color:var(--green);">--</div>
+        <div class="kpi-sub">Predicted route mix by item count; not bale purity</div>
+        <div class="purity-track"><div class="purity-fill" id="purityFill"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Median Capture→Classify</div>
+        <div class="kpi-val" id="statMedianLatency" style="color:var(--cyan);">--</div>
+        <div class="kpi-sub">Active batch · excludes browser display and physical actuation</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Manual Review Rate</div>
+        <div class="kpi-val" id="statReviewRate" style="color:var(--amber);">--</div>
+        <div class="kpi-sub">Operational review share · not model error rate</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Modelled Material Value</div>
+        <div class="kpi-val" id="statValue" style="color:var(--amber);">$0.00</div>
+        <div class="kpi-sub">Illustrative per-item proxy; not weighed yield</div>
+      </div>
+    </section>
+
+    <!-- BATCH AUDIT LOG + MATERIAL MIX -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">Real-Time Conveyor Batch Audit Log</div>
+        <div class="card-meta" id="mixSummary">0 ITEMS PROCESSED</div>
+      </div>
+
+      <div class="mix-bar-wrap">
+        <div class="mix-bar">
+          <div class="mix-seg" id="mix-metal" style="width:0%; background:var(--green);"></div>
+          <div class="mix-seg" id="mix-plastic" style="width:0%; background:var(--cyan);"></div>
+          <div class="mix-seg" id="mix-cardboard" style="width:0%; background:var(--amber);"></div>
+          <div class="mix-seg" id="mix-black" style="width:0%; background:var(--red);"></div>
+          <div class="mix-seg" id="mix-review" style="width:0%; background:#64748b;"></div>
+        </div>
+        <div class="mix-legend">
+          <span><i class="mix-dot" style="background:var(--green);"></i>Metal: <b id="cnt-metal">0</b></span>
+          <span><i class="mix-dot" style="background:var(--cyan);"></i>Polymer: <b id="cnt-plastic">0</b></span>
+          <span><i class="mix-dot" style="background:var(--amber);"></i>Cardboard: <b id="cnt-cardboard">0</b></span>
+          <span><i class="mix-dot" style="background:var(--red);"></i>Dark-risk flags: <b id="cnt-black">0</b></span>
+          <span><i class="mix-dot" style="background:#64748b;"></i>Manual review: <b id="cnt-review">0</b></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Material Verdict</th>
+              <th>Match / RF Score</th>
+              <th>Sensor QA</th>
+              <th>Capture→Classify</th>
+              <th>Event / Frame</th>
+              <th>Peak Freq</th>
+              <th>Glare %</th>
+              <th>MRF Routing Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="9" style="color:#7f95b8; text-align:center;">No impacts recorded in this batch yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let isCalibrating = false;
+    let lastScanId = null;
+    let latestScanRecord = null;
+    let cachedHistory = [];
+    let calObjectIdSyncTimer = null;
+    let statusPollInFlight = false;
+    let statusPollFailures = 0;
+
+    const STATUS_COLORS = {
+      success: "#10b981",
+      info: "#00e5ff",
+      warning: "#f59e0b",
+      danger: "#ff3b5c",
+    };
+
+    function drawSpectrum(bars, status) {
+      const canvas = document.getElementById("fftCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle technical gridlines
+      ctx.strokeStyle = "rgba(56, 86, 130, 0.22)";
+      ctx.lineWidth = 1;
+      for (let y = 28; y < h; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const data = bars && bars.length ? bars : new Array(32).fill(4);
+      const barW = (w - 16) / data.length;
+      const color = STATUS_COLORS[status] || "#00e5ff";
+
+      data.forEach((val, idx) => {
+        const bh = Math.max(4, (val / 100) * (h - 14));
+        const x = 8 + idx * barW;
+        const y = h - bh - 4;
+        const grad = ctx.createLinearGradient(0, y, 0, h);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, "rgba(15, 23, 39, 0.25)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, Math.max(3, barW - 3.5), bh);
+      });
+    }
+
+    function updateChutes(activeChute) {
+      const ids = ["metal", "plastic", "cardboard", "reject"];
+      ids.forEach(id => {
+        const el = document.getElementById("chute-" + id);
+        const st = document.getElementById("st-" + id);
+        if (!el || !st) return;
+        if (id === activeChute) {
+          el.classList.add("active");
+          st.textContent = id === "reject" ? "HOLD / REVIEW" : "SELECTED (SIM)";
+        } else {
+          el.classList.remove("active");
+          st.textContent = id === "reject" ? "ARMED" : "IDLE";
+        }
+      });
+      const gs = document.getElementById("gateStatus");
+      if (activeChute === "reject") {
+        gs.textContent = "⚠ REJECT ROUTE RECOMMENDED (SIMULATION)";
+        gs.style.color = "#ff3b5c";
+      } else if (activeChute) {
+        gs.textContent = "RECOMMENDING " + activeChute.toUpperCase() + " ROUTE (SIMULATION)";
+        gs.style.color = "#10b981";
+      } else {
+        gs.textContent = "ALL GATES STANDBY";
+        gs.style.color = "#00e5ff";
+      }
+    }
+
+    function updateProbabilities(probs) {
+      const keys = ["metal", "plastic", "cardboard", "black_plastic"];
+      keys.forEach(k => {
+        const val = probs && probs[k] !== undefined ? probs[k] : 0;
+        const lbl = document.getElementById("p-" + k);
+        const bar = document.getElementById("pb-" + k);
+        if (lbl) lbl.textContent = val.toFixed(1) + "%";
+        if (bar) bar.style.width = Math.min(100, val) + "%";
+      });
+    }
+
+    function renderDecisionTrace(scan) {
+      const explanation = scan && scan.decision_explanation ? scan.decision_explanation : {};
+      document.getElementById("traceMode").textContent = scan ? `${scan.score_label || "DECISION"} · EVENT ${scan.capture_event_id || "--"}` : "WAITING FOR IMPACT";
+      document.getElementById("decisionSummary").textContent = explanation.summary || scan?.note || "No decision trace is available yet.";
+      const reasons = explanation.reasons || [];
+      const tier = explanation.decision_tier || scan?.decision_tier || "—";
+      const candidateLabel = explanation.candidate_label || scan?.candidate_label;
+      const candidateText = candidateLabel && candidateLabel !== "needs_review"
+        ? `Candidate: ${candidateLabel.replaceAll("_", " ")}` : "No reliable leading candidate";
+      const statusText = explanation.verification_recommended || scan?.verification_recommended
+        ? "PROVISIONAL — VERIFY BEFORE PHYSICAL ROUTING" : tier.replaceAll("_", " ");
+      document.getElementById("traceMode").textContent = scan
+        ? `${scan.score_label || "DECISION"} · ${statusText} · EVENT ${scan.capture_event_id || "--"}`
+        : "WAITING FOR IMPACT";
+      document.getElementById("decisionReasons").innerHTML = reasons.length
+        ? reasons.map(reason => `<div style="padding:7px 9px;border-left:2px solid var(--cyan);background:rgba(0,229,255,.045);">• ${reason}</div>`).join("")
+        : "<div style='color:#7f95b8;'>Evidence trace will appear after the next scan.</div>";
+      const contribution = explanation.sensor_contributions || {};
+      const comp = explanation.modality_comparison || {};
+      const contributionBox = document.getElementById("decisionContributions");
+      const winning = contribution.winning_class_components || {};
+      const reviewReason = contribution.review_reason || explanation.review_reason || "none";
+      const decisionPath = contribution.decision_path || explanation.decision_path || "—";
+      contributionBox.innerHTML = contribution.acoustic_pct !== undefined ? `
+        <div style="padding:9px;border:1px solid rgba(56,86,130,.35);border-radius:8px;background:rgba(7,12,23,.58);">
+          <b style="color:#00e5ff;">${contribution.used_for_decision === false ? "Sensor contribution diagnostic (not used by active RF verdict)" : "Quality-weighted sensor contribution used by rule fusion"}</b>
+          <div>Acoustic: <b>${contribution.acoustic_pct}%</b> · Optical: <b>${contribution.optical_pct}%</b></div>
+          <div>${contribution.interpretation || "Weights describe acquisition reliability, not calibrated material confidence."}</div>
+          <div>Acoustic reliability: ${contribution.acoustic_reliability_pct ?? "—"}% · Optical reliability: ${contribution.optical_reliability_pct ?? "—"}%</div>
+          <div>Acoustic-only: ${contribution.acoustic_top_class || "—"} (${contribution.acoustic_top_index ?? "—"}) · Optical-only: ${contribution.optical_top_class || "—"} (${contribution.optical_top_index ?? "—"})</div>
+          <div>Cross-sensor agreement: <b>${contribution.agreement ? "AGREE" : "DISAGREE / SINGLE CHANNEL"}</b> · Fusion margin: ${contribution.top_margin ?? "—"}</div>
+          <div>Winning-class weighted evidence (${winning.label || "—"}): acoustic ${winning.acoustic_weighted_index ?? "—"} · optical ${winning.optical_weighted_index ?? "—"}</div>
+          <div>Decision path: <b>${decisionPath.replaceAll("_", " ")}</b> · Tier: <b>${tier.replaceAll("_", " ")}</b></div>
+          <div>${candidateText}</div>
+          <div>Review / hold reason: <b>${reviewReason.replaceAll("_", " ")}</b></div>
+          <div style="color:#fbbf24;">${(contribution.uncertainty_flags || []).join(" · ") || "No additional uncertainty flags"}</div>
+          <div style="margin-top:4px;">Channel weights are rule-fusion contributions, not per-feature attribution. Provisional suggestions must be checked before physical routing; frame freshness alone does not prove same-object identity.</div>
+        </div>` : "";
+      const routePolicy = scan?.route_policy || explanation.route_policy || {};
+      const routePanel = document.getElementById("routePolicyPanel");
+      routePanel.textContent = routePolicy.status
+        ? `VIRTUAL ROUTE POLICY: ${routePolicy.status.replaceAll("_", " ")} · Destination: ${routePolicy.display_destination || routePolicy.proposed_destination || "—"}. ${routePolicy.reason || ""} Physical actuation: ${routePolicy.physical_actuation_enabled ? "enabled" : "DISABLED"}. Simulation only.`
+        : "Virtual route policy will appear after a scan. Physical actuation is disabled.";
+      routePanel.style.borderColor = routePolicy.status === "READY_FOR_VIRTUAL_ROUTE_SIMULATION" ? "rgba(16,185,129,.45)" : "rgba(245,158,11,.4)";
+      const evidence = explanation.evidence || [];
+      document.getElementById("decisionEvidence").innerHTML = evidence.map(item => `
+        <div style="padding:7px 9px;border:1px solid rgba(56,86,130,.28);border-radius:8px;background:rgba(7,12,23,.58);">
+          <div style="font-family:var(--mono);font-size:.62rem;color:#7f95b8;">${item.name}</div>
+          <div style="font-family:var(--mono);font-size:.82rem;color:#00e5ff;font-weight:700;">${item.value}</div>
+          <div style="font-size:.61rem;color:#7f95b8;">${item.source}</div>
+        </div>`).join("");
+      document.getElementById("decisionLimit").textContent = `${explanation.score_note || "Scores are not calibrated confidence."} ${explanation.sensor_pairing_limit || ""} Dark-object alerts are not carbon-black or NIR confirmation.`;
+    }
+
+    async function runModalityComparison() {
+      const box = document.getElementById("modalityCompareResults");
+      box.textContent = "Evaluating all three methods on one shared object-level holdout…";
+      try {
+        const response = await fetch("/api/modality-comparison");
+        const data = await response.json();
+        const names = [["acoustic_only","Acoustic only"],["optical_only","Optical only"],["adaptive_fusion","Reliability-weighted adaptive fusion"]];
+        const cards = names.map(([key,label]) => {
+          const item = (data.comparisons || {})[key] || {};
+          const perClass = (item.class_metrics || []).map(metric =>
+            `${metric.label}: P ${metric.precision_pct}% · R ${metric.recall_pct}% · F1 ${metric.f1_pct}% (n=${metric.support_objects})`
+          ).join("<br>");
+          return `<div style="padding:7px;border:1px solid rgba(56,86,130,.28);border-radius:7px;margin-top:5px;"><b>${label}</b>: ${item.accuracy_pct == null ? "—" : item.accuracy_pct + "% accuracy"} · ${item.balanced_accuracy_pct == null ? "—" : item.balanced_accuracy_pct + "% balanced"} · ${item.evaluated_objects || 0} shared objects${perClass ? `<div style="margin-top:4px;color:#8fa7c8;">${perClass}</div>` : ""}</div>`;
+        }).join("");
+        box.innerHTML = `<b>${data.status || "No result"}</b><div>${data.method || ""}</div><div>Shared held-out objects: ${(data.shared_holdout_object_ids || []).length}</div>${cards}<div style="color:#fbbf24;margin-top:5px;">${data.caution || ""}</div>`;
+      } catch (error) { box.textContent = "Comparison unavailable: " + error.message; }
+    }
+
+    async function runSelfDiagnostics() {
+      const box = document.getElementById("diagnosticResults");
+      box.textContent = "Running local software checks…";
+      try {
+        const res = await fetch("/api/diagnostics/run", { method: "POST" });
+        const data = await res.json();
+        box.innerHTML = `<div style="font-weight:800;color:${data.status === "PASS" ? "#6ee7b7" : "#fbbf24"};">${data.status} · ${data.passed}/${data.total} checks · ${data.elapsed_ms} ms</div>` +
+          (data.checks || []).map(check => `<div style="display:flex;gap:8px;align-items:flex-start;"><b style="color:${check.status === "PASS" ? "#6ee7b7" : "#f87171"};">${check.status}</b><span><b>${check.name}:</b> ${check.detail}</span></div>`).join("") +
+          `<div style="color:#7f95b8;font-size:.65rem;">${data.scope_note || ""}</div>`;
+      } catch (error) {
+        box.textContent = "Self-test endpoint unavailable. Check that the local SpecEcho server is running.";
+      }
+    }
+
+    function downloadFromEndpoint(endpoint, filename, errorMessage) {
+      fetch(endpoint).then(async response => {
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          throw new Error(payload.error || errorMessage);
+        }
+        return response.blob();
+      }).then(blob => {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }).catch(error => alert(error.message || errorMessage));
+    }
+
+    function exportAllAudit() {
+      downloadFromEndpoint("/api/export/all", "spececho_all_batches_audit.csv", "No persisted audit records are available yet.");
+    }
+
+    function exportBatchReport() {
+      downloadFromEndpoint("/api/export/report", "spececho_batch_report.csv", "Batch report export failed.");
+    }
+
+    function exportVerifiedSamples() {
+      downloadFromEndpoint("/api/export/verified", "spececho_verified_samples.csv", "No verified samples have been collected yet.");
+    }
+
+    function formatMetric(value) {
+      return value === null || value === undefined ? "--" : `${value}%`;
+    }
+
+    function renderSplitSummary(title, report) {
+      if (!report) return `${title}: no report available.`;
+      const methods = report.methods || {};
+      const acoustic = methods.acoustic_only || {};
+      const optical = methods.optical_only || {};
+      const fusion = methods.adaptive_fusion || {};
+      const active = methods.active_verdict_all_objects || {};
+      const support = Object.entries(report.class_support_objects || {}).map(([label, count]) => `${label.replaceAll("_", " ")}: ${count}`).join(" · ") || "none";
+      const routeCounts = Object.entries(report.route_policy_counts || {}).map(([label, count]) => `${label.replaceAll("_", " ")}: ${count}`).join(" · ") || "none";
+      const repeat = report.repeat_scan_diagnostics || {};
+      const latency = report.latency_diagnostics || {};
+      const matrix = (active.class_labels || []).length
+        ? `Confusion matrix (rows actual; columns predicted; ${active.class_labels.join(", ")}): ${(active.confusion_matrix || []).map(row => row.join("/")).join(" | ")}`
+        : "Confusion matrix: not yet available";
+      return `${title} · ${report.status || "COLLECTING"}
+` +
+        `Physical objects: ${report.physical_objects || 0} · Actual-label support: ${support}
+` +
+        `Final prediction: ${formatMetric(active.accuracy_pct)} accuracy · ${formatMetric(active.balanced_accuracy_pct)} balanced accuracy · ${formatMetric(active.f1_macro_pct)} macro-F1
+` +
+        `Suggestions: ${formatMetric(report.active_suggestion_coverage_pct)} coverage · ${formatMetric(report.active_suggestion_accuracy_pct)} correctness among suggestions
+` +
+        `Same-object comparison (n=${report.common_comparison_objects || 0}): Acoustic ${formatMetric(acoustic.accuracy_pct)} · Optical ${formatMetric(optical.accuracy_pct)} · Fusion ${formatMetric(fusion.accuracy_pct)}
+` +
+        `${matrix}
+` +
+        `Repeat stability: ${repeat.objects_with_repeated_scans || 0} objects with repeats · mean within-object agreement ${formatMetric(repeat.mean_within_object_prediction_consistency_pct)} · perfect repeat agreement ${formatMetric(repeat.perfect_consistency_rate_pct)}
+` +
+        `Capture-to-classify latency: median ${latency.median_capture_to_classify_ms ?? "--"} ms · P95 ${latency.p95_capture_to_classify_ms ?? "--"} ms (${latency.capture_to_classify_samples || 0} scans)
+` +
+        `Virtual route policy: ${routeCounts}`;
+    }
+
+    function renderVerifiedBenchmark(data) {
+      const status = document.getElementById("verifiedBenchmarkStatus");
+      const metrics = document.getElementById("verifiedBenchmarkMetrics");
+      const development = data.development || {};
+      const holdout = data.holdout || {};
+      const method = development.methods?.adaptive_fusion || {};
+      status.textContent = `${data.status || "COLLECTING"} · ${data.verified_scans || 0} verified scans · ${data.physical_objects || 0} physical objects · ${data.conflicting_object_ids_excluded || 0} conflicting IDs excluded`;
+      status.style.color = data.status === "INITIAL_HOLDOUT_REVIEWABLE_NOT_CERTIFIED" ? "#6ee7b7" : "#fbbf24";
+      metrics.textContent = renderSplitSummary("DEVELOPMENT BENCHMARK", development) +
+        `\n\nProtocol: ${data.benchmark_protocol?.split_unit || "physical Object ID"}; repeated taps stay together. Verified labels do not automatically retrain the live model.`;
+
+      const holdoutStatus = document.getElementById("holdoutBenchmarkStatus");
+      const unsealButton = document.getElementById("unsealHoldoutBtn");
+      if (holdout.sealed) {
+        holdoutStatus.textContent = `LOCKED HOLDOUT SEALED · ${holdout.physical_objects || 0} objects assigned · results hidden. Freeze the model, rules and thresholds before opening.`;
+        holdoutStatus.style.color = "#fbbf24";
+        unsealButton.disabled = !(Number(holdout.physical_objects || 0) > 0);
+        unsealButton.textContent = unsealButton.disabled ? "Add Holdout Objects First" : "Unseal Locked Holdout · FINAL";
+      } else {
+        holdoutStatus.textContent = `FINAL HOLDOUT OPENED ${holdout.unsealed_at || ""} · ${holdout.physical_objects || 0} objects. Do not tune against this set; it is no longer untouched.`;
+        holdoutStatus.style.color = "#f87171";
+        unsealButton.disabled = true;
+        unsealButton.textContent = "Final Holdout Already Opened";
+        metrics.textContent += `\n\n${renderSplitSummary("FINAL LOCKED HOLDOUT · OPENED", holdout.metrics || {})}`;
+      }
+    }
+
+    async function refreshVerifiedBenchmark() {
+      const status = document.getElementById("verifiedBenchmarkStatus");
+      try {
+        status.textContent = "Loading local verified samples…";
+        const response = await fetch("/api/validation");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Benchmark unavailable.");
+        renderVerifiedBenchmark(data);
+      } catch (error) {
+        status.textContent = "Benchmark unavailable: " + error.message;
+      }
+    }
+
+    async function unsealHoldoutBenchmark() {
+      const status = document.getElementById("holdoutBenchmarkStatus");
+      const confirmed = window.confirm("FINAL EVALUATION: This permanently opens the locked holdout report. Once opened, it is no longer an untouched test set. Have you frozen the model, rules and thresholds?");
+      if (!confirmed) return;
+      status.textContent = "Opening final holdout report…";
+      try {
+        const response = await fetch("/api/benchmark/unseal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirm: "UNSEAL_LOCKED_HOLDOUT" })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not open final holdout.");
+        renderVerifiedBenchmark(data.benchmark || {});
+      } catch (error) {
+        status.textContent = error.message;
+        status.style.color = "#f87171";
+      }
+    }
+
+    async function saveVerifiedSample() {
+      const status = document.getElementById("verifiedSaveStatus");
+      const objectId = document.getElementById("verifiedObjectId").value.trim();
+      const actualLabel = document.getElementById("verifiedActualLabel").value;
+      const benchmarkSplit = document.getElementById("benchmarkSplit").value;
+      if (!actualLabel) {
+        status.textContent = "Select the independently known actual material before saving.";
+        status.style.color = "#fbbf24";
+        return;
+      }
+      if (!latestScanRecord || !latestScanRecord.id) {
+        status.textContent = "No completed scan is selected yet. Tap an object first.";
+        return;
+      }
+      if (!objectId) {
+        status.textContent = "Enter an Object ID. Reuse it only for repeated taps on the same physical item.";
+        return;
+      }
+      status.textContent = "Saving verified sample locally…";
+      try {
+        const response = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scan_id: String(latestScanRecord.id), object_id: objectId, actual_label: actualLabel, benchmark_split: benchmarkSplit })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not save this label.");
+        status.textContent = data.message || "Verified sample saved.";
+        status.style.color = "#6ee7b7";
+        renderVerifiedBenchmark(data.benchmark || {});
+      } catch (error) {
+        status.textContent = error.message;
+        status.style.color = "#fbbf24";
+      }
+    }
+
+    async function loadDevices() {
+      try {
+        const res = await fetch("/api/devices");
+        const data = await res.json();
+
+        const camSel = document.getElementById("camSelect");
+        camSel.innerHTML = data.cameras.map(c =>
+          `<option value="${c.index}" ${c.index === data.active.camera_index ? "selected" : ""}>${c.name}</option>`
+        ).join("");
+
+        const micSel = document.getElementById("micSelect");
+        micSel.innerHTML = data.mics.map(m => {
+          const val = m.index === null ? "default" : m.index;
+          const activeVal = data.active.mic_index === null ? "default" : data.active.mic_index;
+          return `<option value="${val}" ${String(val) === String(activeVal) ? "selected" : ""}>${m.name}</option>`;
+        }).join("");
+      } catch (e) {}
+    }
+
+    async function switchCamera(idx) {
+      await fetch("/api/device/camera", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ index: parseInt(idx, 10) })
+      });
+    }
+
+    async function switchMic(idx) {
+      await fetch("/api/device/mic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ index: idx === "default" ? null : parseInt(idx, 10) })
+      });
+    }
+
+    async function toggleCalibration() {
+      isCalibrating = !isCalibrating;
+      const bar = document.getElementById("calBar");
+      const btn = document.getElementById("calToggleBtn");
+      const label = document.getElementById("calLabelSelect").value;
+      const objectId = document.getElementById("calObjectId").value.trim();
+
+      if (isCalibrating) {
+        bar.classList.add("show");
+        btn.classList.add("active-cal");
+        btn.textContent = "Calibrating...";
+        await fetch("/api/mode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "calibrate", label, object_id: objectId })
+        });
+      } else {
+        await finishCalibration();
+      }
+    }
+
+    async function syncCalibrationObjectId() {
+      if (!isCalibrating) return;
+      const label = document.getElementById("calLabelSelect").value;
+      const objectId = document.getElementById("calObjectId").value.trim();
+      await fetch("/api/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "calibrate", label, object_id: objectId })
+      });
+    }
+
+    function updateCalibrationObjectId() {
+      if (!isCalibrating) return;
+      if (calObjectIdSyncTimer) clearTimeout(calObjectIdSyncTimer);
+      calObjectIdSyncTimer = setTimeout(() => {
+        syncCalibrationObjectId().catch(() => {});
+        calObjectIdSyncTimer = null;
+      }, 200);
+    }
+
+    async function updateCalLabel() {
+      if (!isCalibrating) return;
+      const label = document.getElementById("calLabelSelect").value;
+      // A different material target must be a different physical sample group.
+      document.getElementById("calObjectId").value = "";
+      await fetch("/api/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "calibrate", label, object_id: "" })
+      });
+      alert("Target material changed. Enter a NEW Object ID for the new physical item before tapping.");
+    }
+
+    async function finishCalibration() {
+      if (calObjectIdSyncTimer) {
+        clearTimeout(calObjectIdSyncTimer);
+        calObjectIdSyncTimer = null;
+        await syncCalibrationObjectId();
+      }
+      isCalibrating = false;
+      document.getElementById("calBar").classList.remove("show");
+      const btn = document.getElementById("calToggleBtn");
+      btn.classList.remove("active-cal");
+      btn.textContent = "+ Live Calibrate";
+      await fetch("/api/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "audit" })
+      });
+      document.getElementById("calObjectId").value = "";
+    }
+
+    async function retrainModel() {
+      await fetch("/api/retrain", { method: "POST" });
+    }
+
+    async function resetBatch() {
+      await fetch("/api/reset", { method: "POST" });
+      lastScanId = null;
+      latestScanRecord = null;
+      cachedHistory = [];
+      document.getElementById("verifiedSaveStatus").textContent = "Waiting for the next completed scan.";
+      document.getElementById("verifiedSaveStatus").style.color = "#fbbf24";
+      const vbox = document.getElementById("verdictBox");
+      vbox.className = "verdict-box";
+      document.getElementById("matName").textContent = "Ready — Tap Item to Audit";
+      document.getElementById("matConf").textContent = "--%";
+      document.getElementById("matBin").textContent = "CONVEYOR STANDBY";
+      document.getElementById("latencyBadge").textContent = "CAPTURE→CLASSIFY: -- ms";
+      document.getElementById("matNote").textContent = "Position a recyclable item inside the ROI box and tap firmly to fuse acoustic FFT resonance with specular optical metrics.";
+      document.getElementById("lastTime").textContent = "AWAITING IMPACT...";
+      document.getElementById("confCircle").style.strokeDashoffset = 201;
+      updateChutes(null);
+      updateProbabilities({});
+      drawSpectrum([]);
+      renderDecisionTrace(null);
+    }
+
+    async function exportCSV() {
+      try {
+        const res = await fetch("/api/export");
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          alert(data.error || "No scans are available to export yet.");
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `spececho_batch_audit.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        alert("CSV export failed. Check that the SpecEcho server is running.");
+      }
+    }
+
+    // Schedule status refreshes only after the prior request has finished.
+    // This avoids overlapping Flask requests when the machine or batch history is busy.
+    async function pollStatus() {
+      if (statusPollInFlight) return;
+      statusPollInFlight = true;
+      let nextPollDelayMs = document.hidden ? 1500 : 250;
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        if (!res.ok) throw new Error(`Status endpoint returned HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.stats || !data.model || !data.visual) {
+          throw new Error("Status response is incomplete.");
+        }
+        statusPollFailures = 0;
+
+        // Optical live telemetry bars
+        const glare = data.visual.glare_ratio;
+        const edge = data.visual.edge_density;
+        const lum = data.visual.mean_brightness;
+
+        document.getElementById("visGlare").textContent = glare.toFixed(2) + "%";
+        document.getElementById("barGlare").style.width = Math.min(100, glare * 4.5) + "%";
+        document.getElementById("subGlare").textContent = glare >= 3.0 ? "Glossy / Specular" : glare >= 0.8 ? "Semi-Gloss Polymer" : "Matte / Diffuse";
+
+        document.getElementById("visEdge").textContent = edge.toFixed(2) + "%";
+        document.getElementById("barEdge").style.width = Math.min(100, edge * 8) + "%";
+
+        document.getElementById("visLum").textContent = lum.toFixed(1);
+        document.getElementById("barLum").style.width = Math.min(100, (lum / 255) * 100) + "%";
+        const subLum = document.getElementById("subLum");
+        if (!data.visual_fresh) {
+          subLum.textContent = "⚠ CAMERA FRAME STALE / UNAVAILABLE";
+          subLum.classList.add("nir-alert");
+        } else if (lum < 65) {
+          subLum.textContent = "DARK-OBJECT FLAG (<65) · NOT NIR CONFIRMATION";
+          subLum.classList.add("nir-alert");
+        } else {
+          subLum.textContent = "VISIBLE-LIGHT BRIGHTNESS > 65";
+          subLum.classList.remove("nir-alert");
+        }
+
+        // Model & hardware pills
+        document.getElementById("modelPill").innerHTML = `<span class="live-dot"></span> ${data.model.mode}`;
+        const usingRandomForest = data.model.mode.startsWith("ML Fusion");
+        document.getElementById("modelTypeTag").textContent = usingRandomForest ? "RF-60" : "INSTANT RULES";
+        if (data.hardware) {
+          document.getElementById("camStatus").textContent = data.hardware.camera_status;
+          document.getElementById("micStatus").textContent = data.hardware.mic_status;
+          document.getElementById("camCardTitle").textContent = `Optical Specular Scanner (Cam Index ${data.hardware.camera_index})`;
+        }
+        if (data.app_mode && data.app_mode.mode === "calibrate") {
+          document.getElementById("calSavedCount").textContent =
+            `Saved (${data.app_mode.cal_label}): ${data.app_mode.cal_saved_count} · Skipped: ${data.app_mode.cal_skipped_count}`;
+        }
+        const validation = data.model && data.model.validation;
+        if (validation) {
+          if (!usingRandomForest) {
+            document.getElementById("modelValidation").textContent =
+              "Smart acoustic + visible-light rule mode is active. No calibration is required to use the demo. Random Forest training and validation are optional; current Rule Match Index values are heuristic feature matches, not probabilities or ML confidence.";
+          } else {
+            const scoreText = validation.accuracy === null
+              ? validation.status
+              : `${validation.status}: accuracy ${validation.accuracy}% · balanced accuracy ${validation.balanced_accuracy}% · precision ${validation.precision_weighted}% · recall ${validation.recall_weighted}% · F1 ${validation.f1_weighted}% (${validation.test_objects} held-out objects; ${validation.test_samples} taps aggregated per object).`;
+            const perClassText = (validation.class_metrics || []).map(item => `${item.label}: P ${item.precision}% / R ${item.recall}% / F1 ${item.f1}% (n=${item.support_objects})`).join(" · ");
+            const matrixText = (validation.confusion_matrix || []).map((row, index) => `${(validation.class_labels || [])[index] || "class"}: ${row.join("/")}`).join(" · ");
+            document.getElementById("modelValidation").textContent = scoreText + ` ${perClassText ? "Per-class: " + perClassText + ". " : ""}${matrixText ? "Confusion matrix (rows=actual, columns=predicted; class order " + (validation.class_labels || []).join(", ") + "): " + matrixText + ". " : ""}Legacy rows skipped (no Object ID): ${data.model.legacy_samples_ignored || 0}. Metrics aggregate tap scores per held-out physical object; raw model scores are uncalibrated.`;
+          }
+        }
+
+        // KPI stats & material mix
+        const total = data.stats.total_scans;
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statContam").textContent = data.stats.suspected_dark_risk_flags;
+        document.getElementById("statPurity").textContent = data.stats.auto_accept_item_rate === null ? "--" : data.stats.auto_accept_item_rate + "%";
+        document.getElementById("purityFill").style.width = (data.stats.auto_accept_item_rate || 0) + "%";
+        document.getElementById("statValue").textContent = "$" + data.stats.estimated_value_proxy_usd.toFixed(2);
+        const analytics = data.analytics || {};
+        document.getElementById("statMedianLatency").textContent = analytics.median_capture_to_classify_ms == null ? "--" : analytics.median_capture_to_classify_ms + " ms";
+        document.getElementById("statReviewRate").textContent = analytics.manual_review_rate_pct == null ? "--" : analytics.manual_review_rate_pct + "%";
+        document.getElementById("mixSummary").textContent = `${total} ITEMS PROCESSED`;
+
+        const runtime = data.runtime || {};
+        document.getElementById("runtimeSummary").textContent =
+          `Capture queue: ${runtime.capture_queue_depth || 0} · enqueued: ${runtime.captures_enqueued || 0} · dropped: ${runtime.captures_dropped || 0} · processing errors: ${runtime.processing_errors || 0} · last queue wait: ${runtime.last_queue_wait_ms ?? "--"} ms`;
+        // Show actual PortAudio callback levels. A "Live" badge alone does not
+        // prove that usable microphone samples are arriving or crossing the gate.
+        const audioPeak = Number(runtime.audio_block_peak || 0);
+        const audioThreshold = Number(runtime.audio_trigger_threshold || 0.012);
+        const callbackBlocks = Number(runtime.audio_callback_blocks || 0);
+        const callbackAgeSec = runtime.last_audio_callback_at
+          ? (Date.now() / 1000) - Number(runtime.last_audio_callback_at)
+          : null;
+        const audioMeter = document.getElementById("microphoneLevelFill");
+        const audioReadout = document.getElementById("microphoneLevelText");
+        audioMeter.style.width = `${Math.min(100, audioPeak * 1000)}%`;
+        if (callbackBlocks === 0 || callbackAgeSec === null || callbackAgeSec > 1.5) {
+          audioReadout.textContent = callbackBlocks === 0 ? "NO AUDIO CALLBACKS" : "AUDIO STREAM STALE";
+          audioReadout.classList.add("degraded");
+        } else {
+          audioReadout.textContent = `Peak ${(audioPeak * 100).toFixed(1)}% · Gate ${(audioThreshold * 100).toFixed(1)}% · Triggers ${runtime.audio_trigger_count || 0} · Blocks ${callbackBlocks}`;
+          audioReadout.classList.toggle("degraded", audioPeak < audioThreshold * 0.35);
+        }
+        document.getElementById("runtimeState").textContent = `v${data.version || "4.3.1"} · ${runtime.processing_worker_started ? "PROCESSOR LIVE" : "PROCESSOR STARTING"}`;
+        const batchReport = (analytics.batch_report || {});
+        const reportCounts = batchReport.class_counts || {};
+        document.getElementById("batchReportSummary").textContent = total > 0
+          ? `Metal ${reportCounts.metal || 0} · Polymer ${reportCounts.plastic || 0} · Fiber ${reportCounts.cardboard || 0} · Paper ${reportCounts.paper || 0} · Provisional ${batchReport.provisional_suggestions || 0} · Verify ${batchReport.verification_recommended_items || 0} · Manual hold ${reportCounts.needs_review || 0} | Fresh frames: ${batchReport.fresh_frame_at_impact_pct ?? "--"}% | Median latency: ${batchReport.median_capture_to_classify_ms ?? "--"} ms`
+          : "No scans in the active batch yet.";
+
+        const c = data.stats.counts || { metal: 0, plastic: 0, cardboard: 0, black_plastic: 0 };
+        document.getElementById("cnt-metal").textContent = c.metal || 0;
+        document.getElementById("cnt-plastic").textContent = c.plastic || 0;
+        document.getElementById("cnt-cardboard").textContent = c.cardboard || 0;
+        document.getElementById("cnt-black").textContent = c.black_plastic || 0;
+        document.getElementById("cnt-review").textContent = c.review || 0;
+
+        if (total > 0) {
+          document.getElementById("mix-metal").style.width = ((c.metal || 0) / total * 100) + "%";
+          document.getElementById("mix-plastic").style.width = ((c.plastic || 0) / total * 100) + "%";
+          document.getElementById("mix-cardboard").style.width = ((c.cardboard || 0) / total * 100) + "%";
+          document.getElementById("mix-black").style.width = ((c.black_plastic || 0) / total * 100) + "%";
+          document.getElementById("mix-review").style.width = ((c.review || 0) / total * 100) + "%";
+        } else {
+          ["mix-metal", "mix-plastic", "mix-cardboard", "mix-black", "mix-review"].forEach(id => {
+            document.getElementById(id).style.width = "0%";
+          });
+        }
+
+        // Latest impact scan
+        const scan = data.latest_scan;
+        if (scan) latestScanRecord = scan;
+        if (scan && scan.id !== lastScanId) {
+          lastScanId = scan.id;
+          document.getElementById("verifiedSaveStatus").textContent = `Latest scan ready to verify · event ${scan.capture_event_id || "--"}.`;
+          document.getElementById("verifiedSaveStatus").style.color = "#fbbf24";
+          const vbox = document.getElementById("verdictBox");
+          vbox.className = "verdict-box " + scan.status;
+          document.getElementById("matName").textContent = scan.display;
+          document.getElementById("matConf").textContent = scan.confidence + "%";
+          document.getElementById("matConf").title = scan.score_semantics || "Uncalibrated rule-match index or raw model vote share.";
+          document.getElementById("scoreKind").textContent = scan.score_label || "SCORE";
+          const quality = scan.sensor_quality || { status: "UNKNOWN", flags: [] };
+          document.getElementById("qualityBadge").textContent = `SENSOR QA: ${quality.status}`;
+          document.getElementById("qualityBadge").style.borderColor = quality.status === "GOOD" ? "rgba(16,185,129,.45)" : "rgba(245,158,11,.55)";
+          if (quality.flags && quality.flags.length) {
+            document.getElementById("qualityBadge").title = quality.flags.join(", ");
+          }
+          const fusionBadge = document.getElementById("fusionBadge");
+          const fusionFresh = scan.fusion_sync_status === "FRESH_FRAME_AT_IMPACT";
+          fusionBadge.textContent = `FUSION SYNC: ${fusionFresh ? "FRESH" : "STALE / UNKNOWN"}`;
+          fusionBadge.style.borderColor = fusionFresh ? "rgba(16,185,129,.45)" : "rgba(245,158,11,.55)";
+          fusionBadge.title = `${scan.fusion_sync_note || "No synchronization metadata"} | event ${scan.capture_event_id || "--"} / frame ${scan.visual_frame_id || "--"} / age ${scan.visual_age_ms ?? "--"} ms`;
+          document.getElementById("matBin").textContent = scan.bin;
+          document.getElementById("latencyBadge").textContent = `CAPTURE→CLASSIFY: ${scan.latency_ms || 0} ms`;
+          document.getElementById("matNote").textContent = scan.note;
+          document.getElementById("lastTime").textContent = "LAST IMPACT: " + scan.timestamp;
+          renderDecisionTrace(scan);
+
+          const circle = document.getElementById("confCircle");
+          const offset = 201 - (201 * Math.min(100, scan.confidence)) / 100;
+          circle.style.strokeDashoffset = offset;
+          circle.style.stroke = STATUS_COLORS[scan.status] || "#00e5ff";
+
+          document.getElementById("audDom").textContent = scan.audio.dominant_freq + " Hz";
+          document.getElementById("audCent").textContent = scan.audio.spectral_centroid + " Hz";
+          document.getElementById("audDecay").textContent = scan.audio.decay_ratio;
+          document.getElementById("domFreqBadge").textContent = scan.audio.dominant_freq + " Hz PEAK";
+
+          updateChutes(scan.chute || (scan.suspected_dark_risk ? "reject" : scan.label));
+          updateProbabilities(scan.probs);
+          drawSpectrum(scan.audio.spectrum, scan.status);
+        }
+
+        // Audit table
+        cachedHistory = data.history || [];
+        const tbody = document.getElementById("historyBody");
+        if (cachedHistory.length > 0) {
+          tbody.innerHTML = cachedHistory.map(item => `
+            <tr>
+              <td>${item.timestamp}</td>
+              <td style="font-weight:700;">${item.display}</td>
+              <td>${item.confidence}% <small>${item.score_label || "SCORE"}</small></td>
+              <td>${(item.sensor_quality || {}).status || "--"}</td>
+              <td style="color:var(--muted);">${item.latency_ms || 0} ms</td>
+              <td><small>${item.capture_event_id || "--"} / ${item.visual_frame_id || "--"}</small></td>
+              <td>${item.audio.dominant_freq} Hz</td>
+              <td>${item.visual.glare_ratio.toFixed(2)}%</td>
+              <td><span class="${item.suspected_dark_risk ? 'tag-contam' : 'tag-clean'}">${item.bin}</span></td>
+            </tr>
+          `).join("");
+        } else {
+          tbody.innerHTML = `<tr><td colspan="9" style="color:#7f95b8; text-align:center;">No impacts recorded in this batch yet.</td></tr>`;
+        }
+      } catch (e) {
+        statusPollFailures += 1;
+        const runtimeState = document.getElementById("runtimeState");
+        if (runtimeState) {
+          runtimeState.textContent = `API LINK DEGRADED · RETRY ${statusPollFailures}`;
+        }
+        const microphoneReadout = document.getElementById("microphoneLevelText");
+        if (microphoneReadout) {
+          microphoneReadout.textContent = "STATUS API UNAVAILABLE · CHECK LOCAL SERVER";
+          microphoneReadout.classList.add("degraded");
+        }
+        // Exponential backoff is capped at 2 seconds; successful polls return to
+        // 250 ms while visible and 1.5 seconds while the tab is in the background.
+        nextPollDelayMs = Math.min(2000, 250 * (2 ** Math.min(statusPollFailures - 1, 3)));
+        if (statusPollFailures === 1) console.warn("SpecEcho status polling paused briefly:", e);
+      } finally {
+        statusPollInFlight = false;
+        window.setTimeout(pollStatus, nextPollDelayMs);
+      }
+    }
+
+    drawSpectrum([]);
+    renderDecisionTrace(null);
+    loadDevices();
+    refreshVerifiedBenchmark();
+    pollStatus();
+  </script>
+</body>
+</html>

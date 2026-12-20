@@ -1,0 +1,20 @@
+SpecEcho 4.3.2 build verification
+================================
+Portable test suite: 68/68 passed
+Python compilation: passed (app.py and all portable test modules)
+Dashboard inline JavaScript syntax: passed (Node.js --check)
+Diagnostic export integration: passed (timestamped JSON, app version, PASS status, explicit scope note)
+ZIP integrity: passed after packaging
+
+4.3.2 change scope
+------------------
+- Added GET /api/export/diagnostics for a timestamped downloadable JSON software self-test report.
+- Added a dashboard Download Diagnostic Evidence control.
+- Preserved 4.3.1 adaptive non-overlapping polling and degraded-link recovery.
+- No classifier thresholds, sensor features, calibration rows, verified labels, or holdout state changed.
+
+Validation limits
+-----------------
+- Diagnostic fixtures are generated software inputs; they are not live physical samples.
+- Tests do not establish real-material accuracy, live camera/microphone integration, NIR/carbon-black detection, industrial throughput, or physical sorting.
+- Physical actuation remains disabled. The existing local data directory is excluded from the package and must be preserved during upgrade.
